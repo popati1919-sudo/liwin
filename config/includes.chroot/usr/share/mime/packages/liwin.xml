@@ -1,0 +1,1 @@
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info"><mime-type type="application/x-liwin-program"><comment>Programme Windows</comment><glob pattern="*.exe" weight="100"/><glob pattern="*.msi" weight="100"/><glob pattern="*.bat" weight="100"/><glob pattern="*.cmd" weight="100"/></mime-type></mime-info>
