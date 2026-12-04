@@ -7,3 +7,11 @@ Dans Actions → ISO Liwin, ouvrir une compilation réussie et télécharger l�
 Un double-clic sur EXE, MSI, BAT ou CMD propose de lancer le fichier. Wine utilise les droits de la session Linux. Les commandes propres à certains composants Windows peuvent échouer. Les pilotes SYS et les logiciels qui exigent un pilote Windows ne sont pas pris en charge. PDF, images, textes et documents bureautiques s’ouvrent avec leurs applications Linux.
 
 Compilation locale sur Debian 12 amd64 en administrateur dans un dossier de travail dédié : installer `live-build`, `debootstrap`, `xorriso`, `isolinux` et `squashfs-tools`, puis lancer `bash build.sh`.
+
+## Remplacer Windows 11 par Liwin
+
+1. Sauvegarder les fichiers à conserver sur un support externe, vérifier la sauvegarde et débrancher ce support. Si le PC contient plusieurs disques et qu’un seul doit être remplacé, débrancher si possible les autres disques.
+2. Écrire l’ISO sur une clé USB avec Rufus, puis démarrer le PC sur l’entrée UEFI de cette clé. La création de la clé en efface le contenu.
+3. Choisir d’abord la session Live pour vérifier l’affichage, le réseau et les périphériques. Redémarrer sur la clé et choisir Install dans le menu de démarrage.
+4. Dans le partitionnement assisté, choisir « Utiliser un disque entier ». Identifier le disque Windows par son modèle et sa capacité. Les lettres C: et F: peuvent désigner deux partitions du même disque. Toutes les partitions du disque sélectionné seront effacées, y compris une éventuelle partition de récupération.
+5. Vérifier le résumé des partitions avant de confirmer l’écriture sur le disque. Terminer l’installation, retirer la clé à la demande et redémarrer sur le disque interne. Les fichiers créés dans Liwin installé restent après redémarrage.
