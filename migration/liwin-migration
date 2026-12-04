@@ -1,0 +1,45 @@
+#!/bin/bash
+set -euo pipefail
+title="Bienvenue dans Liwin"
+info() { zenity --info --title="$title" --no-markup --text="$1"; }
+fail() { zenity --error --title="$title" --no-markup --text="$1"; exit 1; }
+if [[ ${1:-} == --live ]] && ! grep -qw 'boot=live' /proc/cmdline; then exit 0; fi
+choice=$(zenity --list --title="$title" --width=580 --height=330 --text="Que voulez-vous faire sur ce PC ?" --column=Action "Essayer Liwin" "Copier mes fichiers Windows" "Comment installer Liwin")
+case "$choice" in
+ "Essayer Liwin") exit ;;
+ "Comment installer Liwin") info "Vérifiez vos sauvegardes puis éjectez et débranchez leur disque. Redémarrez sur la clé Liwin et choisissez Install. Le partitionnement sur disque entier efface toutes les partitions du disque choisi. Vérifiez le modèle et la taille avant de confirmer."; exit ;;
+esac
+info "Dans le gestionnaire de fichiers, cliquez sur le volume Windows et sur votre disque USB de sauvegarde pour les ouvrir. Revenez ici et sélectionnez le dossier à copier (par exemple Users), puis un dossier sur le disque USB. Répétez pour vos autres dossiers ou volumes. Les fichiers uniquement en ligne doivent être téléchargés dans Windows au préalable."
+thunar >/dev/null 2>&1 &
+src=$(zenity --file-selection --directory --title="Dossier Windows à copier")
+dst=$(zenity --file-selection --directory --title="Destination sur un disque USB distinct")
+disk() {
+ local dev
+ dev=$(findmnt -nro SOURCE -T "$1")
+ [[ -b "$dev" ]] || return 1
+ lsblk -snpo NAME,TYPE "$dev" | awk '$2=="disk"{print $1}'
+}
+source_disk=$(disk "$src") || fail "Ouvrez d’abord le volume source dans le gestionnaire de fichiers."
+target_disk=$(disk "$dst") || fail "Choisissez un dossier situé sur un disque USB monté."
+[[ -n $source_disk && -n $target_disk && $source_disk != *$'\n'* && $target_disk != *$'\n'* && $source_disk != "$target_disk" ]] || fail "Il faut deux disques physiques distincts."
+[[ $(lsblk -dnro TRAN "$target_disk") == usb ]] || fail "La destination doit être un disque USB distinct."
+if grep -qw 'boot=live' /proc/cmdline; then
+ boot_disk=$(disk /run/live/medium) || fail "Impossible d’identifier le support de démarrage."
+ [[ -n $boot_disk && $boot_disk != "$target_disk" ]] || fail "Choisissez une destination différente de la clé Liwin."
+fi
+out=$(mktemp -d -- "$dst/Liwin-copie-XXXXXXXX") || fail "Écriture impossible sur la destination."
+log=$(mktemp)
+trap 'rm -f "$log"' EXIT
+copy() {
+ echo "# Copie des fichiers…"
+ rsync -rlx -- "$src/" "$out/" >>"$log" 2>&1 || return 1
+ sync -f "$out" || return 1
+ echo "# Vérification du contenu…"
+ local changes
+ changes=$(rsync -rlxnic -- "$src/" "$out/" 2>>"$log") || return 1
+ [[ -z $changes ]]
+}
+if ! copy | zenity --progress --title="$title" --pulsate --auto-close --no-cancel; then
+ fail "Copie incomplète ou non vérifiée. Conservez le disque Windows. Vérifiez l’espace libre, les droits et le format de la destination."
+fi
+info "Copie du dossier sélectionné vérifiée dans $out. Ouvrez vos fichiers sur le disque USB et répétez pour les autres dossiers. Après installation, recopiez ces dossiers depuis le disque USB."

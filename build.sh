@@ -5,6 +5,7 @@ lb config --mode debian --distribution bookworm --architectures amd64 --binary-i
 mkdir -p config/hooks/live
 install -m 755 install-desktop.sh config/hooks/live/0900-liwin.hook.chroot
 install -Dm755 liwin-open config/includes.chroot/usr/local/bin/liwin-open
+install -Dm755 migration/liwin-migration config/includes.chroot/usr/local/bin/liwin-migration
 lb build
 test -s live-image-amd64.hybrid.iso
 iso=live-image-amd64.hybrid.iso

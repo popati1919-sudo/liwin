@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Bienvenue dans Liwin
+Icon=system-software-install
+Exec=liwin-migration
+Categories=System;

@@ -2,6 +2,8 @@
 
 Distribution live Debian 12 pour PC x86-64, avec un bureau Xfce en français inspiré de Windows 11. La barre centrée regroupe le menu, les fenêtres et l’horloge. Les applications Linux fonctionnent directement. Wine fournit la compatibilité Windows 32 et 64 bits.
 
+La [dernière version publique](https://github.com/popati1919-sudo/liwin/releases/latest) fournit l’ISO directement. Au démarrage de la session Live, « Bienvenue dans Liwin » propose une copie vérifiée des dossiers sélectionnés sur un disque USB distinct. Répéter pour chaque volume et dossier à conserver. Pour un volume BitLocker inaccessible, sauvegarder depuis Windows. Le contenu uniquement en ligne, les programmes installés et les cibles externes des liens demandent un traitement séparé.
+
 Dans Actions → ISO Liwin, ouvrir une compilation réussie et télécharger l’artefact `Liwin-amd64`. Extraire le ZIP pour obtenir l’ISO. Pour un premier essai, démarrer une machine virtuelle sur cette ISO. En session live, les installations et modifications disparaissent au redémarrage.
 
 Un double-clic sur EXE, MSI, BAT ou CMD propose de lancer le fichier. Wine utilise les droits de la session Linux. Les commandes propres à certains composants Windows peuvent échouer. Les pilotes SYS et les logiciels qui exigent un pilote Windows ne sont pas pris en charge. PDF, images, textes et documents bureautiques s’ouvrent avec leurs applications Linux.

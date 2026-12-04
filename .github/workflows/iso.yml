@@ -3,7 +3,7 @@ on:
   push:
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -21,3 +21,11 @@ jobs:
           name: Liwin-amd64
           path: live-image-amd64.hybrid.iso
           if-no-files-found: error
+      - name: Publier une ISO téléchargeable
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mv live-image-amd64.hybrid.iso Liwin-amd64.iso
+          sha256sum Liwin-amd64.iso > SHA256SUMS
+          gh release create "iso-${GITHUB_RUN_NUMBER}" Liwin-amd64.iso SHA256SUMS --target "$GITHUB_SHA" --title "Liwin amd64 · compilation ${GITHUB_RUN_NUMBER}" --notes "Image USB live et installable avec assistant de copie des fichiers." 
