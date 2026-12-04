@@ -1,0 +1,5 @@
+@echo off
+setlocal
+cd /d "%~dp0"
+powershell.exe -NoProfile -Command "$ErrorActionPreference='Stop'; $tmp=$null; try { $expected=((Get-Content -LiteralPath SHA256SUMS -TotalCount 1) -split '\s+')[0]; if($expected -notmatch '^[0-9a-f]{64}$'){throw 'SHA256SUMS invalide'}; $parts=@(Get-ChildItem -File -Filter Liwin-amd64.part??? | Sort-Object Name); if(!$parts.Count){throw 'Aucune partie trouvee'}; $name='Liwin-amd64.iso'; if(Test-Path -LiteralPath $name){throw 'Liwin-amd64.iso existe deja'}; $tmp=[IO.Path]::GetRandomFileName(); $out=[IO.File]::Open($tmp,'CreateNew'); try { foreach($p in $parts){$src=$p.OpenRead(); try {$src.CopyTo($out)} finally {$src.Dispose()}} } finally {$out.Dispose()}; if((Get-FileHash -LiteralPath $tmp).Hash -ne $expected){throw 'Partie manquante ou endommagee'}; [IO.File]::Move($tmp,$name); Write-Host 'ISO assemblee et verifiee.' } catch {Write-Host $_.Exception.Message; exit 1} finally {if($tmp -and (Test-Path -LiteralPath $tmp)){Remove-Item -LiteralPath $tmp}}"
+pause

@@ -28,4 +28,11 @@ jobs:
         run: |
           mv live-image-amd64.hybrid.iso Liwin-amd64.iso
           sha256sum Liwin-amd64.iso > SHA256SUMS
-          gh release create "iso-${GITHUB_RUN_NUMBER}" Liwin-amd64.iso SHA256SUMS --target "$GITHUB_SHA" --title "Liwin amd64 · compilation ${GITHUB_RUN_NUMBER}" --notes "Image USB live et installable avec assistant de copie des fichiers." 
+          assets=(Liwin-amd64.iso SHA256SUMS)
+          if (( $(stat -c %s Liwin-amd64.iso) >= 2147483648 )); then
+            split -b 1024M -d -a 3 Liwin-amd64.iso Liwin-amd64.part
+            assets=(Liwin-amd64.part* SHA256SUMS Assembler.cmd)
+            cp migration/Assembler.cmd Assembler.cmd
+            cat Liwin-amd64.part* | cmp - Liwin-amd64.iso
+          fi
+          gh release create "iso-${GITHUB_RUN_NUMBER}" "${assets[@]}" --target "$GITHUB_SHA" --title "Liwin amd64 · compilation ${GITHUB_RUN_NUMBER}" --notes "Téléchargez l’ISO. Si elle est divisée, placez toutes les parties, SHA256SUMS et Assembler.cmd dans le même dossier puis lancez Assembler.cmd sous Windows."
