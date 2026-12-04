@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Exécuter avec Liwin
+Exec=liwin-open %f
+NoDisplay=true
+Terminal=true
+MimeType=application/x-liwin-program;
