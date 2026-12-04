@@ -1,0 +1,11 @@
+#!/bin/bash
+set -eu
+file=$(realpath -e -- "$1")
+cd -- "$(dirname -- "$file")"
+zenity --question --title=Liwin --text="Exécuter ce fichier Windows avec tes droits ?"
+case "${file,,}" in
+  *.bat|*.cmd) export LIWIN_BATCH="$(winepath -w "$file")"; exec wine cmd /d /v:off /c '"%LIWIN_BATCH%"' ;;
+  *.msi) exec wine msiexec /i "$(winepath -w "$file")" ;;
+  *.exe) exec wine "$file" ;;
+  *) exit 2 ;;
+esac
