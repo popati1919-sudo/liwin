@@ -1,0 +1,23 @@
+name: ISO Liwin
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construire sous Debian
+        run: |
+          docker run --privileged --rm -v "$PWD:/src" -w /src debian:bookworm bash -ec '
+            apt-get update
+            apt-get install -y live-build debootstrap xorriso isolinux squashfs-tools
+            bash build.sh'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Liwin-amd64
+          path: live-image-amd64.hybrid.iso
+          if-no-files-found: error
