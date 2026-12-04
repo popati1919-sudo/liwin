@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Applications et pilotes Liwin
+Comment=Installer Steam et les pilotes graphiques ou parcourir le catalogue
+Exec=xfce4-terminal --hold --execute /usr/local/bin/liwin-software
+Icon=system-software-install
+Categories=System;Settings;

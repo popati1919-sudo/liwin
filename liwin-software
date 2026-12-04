@@ -1,0 +1,40 @@
+#!/bin/bash
+set -eu
+export LC_ALL=C
+title="Applications et pilotes Liwin"
+info() { zenity --info --title="$title" --no-markup --text="$1"; }
+choice=$(zenity --list --title="$title" --width=540 --height=320 --column="Choisissez une action" "Steam" "Pilote graphique NVIDIA" "Graphismes Intel ou AMD" "Catalogue des applications")
+if [[ $choice == Steam && -x /usr/games/steam ]]; then exec /usr/games/steam; fi
+if [[ $choice == "Catalogue des applications" ]]; then exec synaptic-pkexec; fi
+if grep -qw 'boot=live' /proc/cmdline; then
+ info "Installez Liwin sur le disque pour conserver les applications et les pilotes après redémarrage."
+ exit
+fi
+case "$choice" in
+ Steam) packages=(steam-installer mesa-vulkan-drivers mesa-vulkan-drivers:i386 libgl1-mesa-dri:i386);;
+ "Graphismes Intel ou AMD") packages=(mesa-vulkan-drivers mesa-vulkan-drivers:i386 libgl1-mesa-dri libgl1-mesa-dri:i386 firmware-amd-graphics firmware-misc-nonfree);;
+ "Pilote graphique NVIDIA")
+  detection=$(nvidia-detect 2>&1 || true)
+  if ! grep -Eq '^[[:space:]]*nvidia-driver[[:space:]]*$' <<<"$detection"; then
+   info "Le pilote NVIDIA standard de Debian ne convient pas à cette configuration. Détection : $detection"
+   exit
+  fi
+  packages=(linux-headers-amd64 nvidia-driver nvidia-driver-libs:i386 mokutil)
+  info "Après installation, redémarrez Liwin. Si Secure Boot est actif, enregistrez la clé DKMS de Debian avant de redémarrer. Les instructions seront affichées dans le terminal."
+  ;;
+ *) exit 1;;
+esac
+pkexec /usr/bin/apt-get update && pkexec /usr/bin/apt-get install "${packages[@]}" || {
+ info "Installation interrompue. Consultez les messages du terminal et vérifiez votre connexion Internet."
+ exit 1
+}
+if [[ $choice == Steam ]]; then exec /usr/games/steam; fi
+if [[ $choice == "Pilote graphique NVIDIA" ]]; then
+ if mokutil --sb-state 2>/dev/null | grep -q 'SecureBoot enabled'; then
+  if ! mokutil --test-key /var/lib/dkms/mok.pub >/dev/null 2>&1; then
+   info "Secure Boot est actif. Définissez un mot de passe temporaire dans le terminal. Au redémarrage, choisissez Enroll MOK, confirmez et saisissez ce mot de passe."
+   pkexec /usr/bin/mokutil --import /var/lib/dkms/mok.pub || { info "Enregistrement interrompu. Le pilote NVIDIA peut rester inactif."; exit 1; }
+  fi
+ fi
+fi
+info "Installation terminée. Redémarrez Liwin pour utiliser les pilotes."
